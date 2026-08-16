@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radar de Perfil Cultural Organizacional</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --panel:#F6F7FA;
+    --panel-2:#FFFFFF;
+    --line:#E3E6ED;
+    --ink:#181B23;
+    --ink-dim:#6B7280;
+    --clan:#1E8F52;
+    --clan-soft:#1E8F5220;
+    --adhoc:#1259B8;
+    --adhoc-soft:#1259B820;
+    --mercado:#C22A18;
+    --mercado-soft:#C22A1820;
+    --jerarquia:#C2860A;
+    --jerarquia-soft:#C2860A20;
+    --accent:#5B5EF0;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 650px at 85% -10%, #F1F3FA 0%, transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Söhne","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    min-height:100vh;
+  }
+  .display{
+    font-family:"Georgia","Iowan Old Style","Times New Roman",serif;
+  }
+  header{
+    padding:36px 40px 20px;
+    border-bottom:1px solid var(--line);
+  }
+  .header-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:24px;
+  }
+  .header-txt{flex:1; min-width:0;}
+  .pdf-btn{
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:#0A0B0F;
+    color:#FFFFFF;
+    border:none;
+    padding:11px 18px;
+    border-radius:9px;
+    font-size:13px;
+    font-weight:700;
+    font-family:inherit;
+    cursor:pointer;
+    transition:opacity .15s ease, transform .15s ease;
+    margin-top:4px;
+  }
+  .pdf-btn:hover:not(:disabled){transform:translateY(-1px);}
+  .pdf-btn:disabled{
+    background:var(--panel);
+    color:var(--ink-dim);
+    cursor:not-allowed;
+    border:1px solid var(--line);
+  }
+  .header-btn-col{display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;}
+  .pdf-hint{font-size:10.5px; color:var(--ink-dim); max-width:220px; text-align:right; line-height:1.4;}
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--accent);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  h1{
+    margin:0 0 6px;
+    font-size:32px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  header p{
+    margin:0;
+    color:var(--ink-dim);
+    font-size:14.5px;
+    max-width:640px;
+    line-height:1.5;
+  }
+  .layout{
+    display:grid;
+    grid-template-columns:320px minmax(0,1fr) 320px;
+    gap:0;
+    align-items:start;
+  }
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr;}
+  }
+  .rail{
+    padding:28px 26px;
+    border-right:1px solid var(--line);
+  }
+  .rail.right{
+    border-right:none;
+    border-left:1px solid var(--line);
+  }
+  .block{margin-bottom:30px;}
+  .block h3{
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    margin:0 0 12px;
+    font-weight:600;
+  }
+  .dropzone{
+    display:block;
+    width:100%;
+    border:2px dashed #C4C9D4;
+    border-radius:var(--radius);
+    padding:22px 16px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+    background:#FFFFFF;
+    box-sizing:border-box;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:#181B23;
+    background:#FAFAFB;
+  }
+  .dropzone svg{margin-bottom:8px; opacity:.85;}
+  .dropzone .main{font-size:13.5px; font-weight:600;}
+  .dropzone .sub{font-size:11.5px; color:var(--ink-dim); margin-top:4px;}
+  input[type=file]{display:none;}
+  .status{
+    margin-top:10px;
+    font-size:12px;
+    color:var(--ink-dim);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .status .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--ink-dim);
+  }
+  .status.ok .dot{background:#4ADE80;}
+  .status.ok{color:#4ADE80;}
+  .status.err .dot{background:#F87171;}
+  .status.err{color:#F87171;}
+
+  select, .toggle-group{
+    width:100%;
+  }
+  select{
+    background:var(--panel);
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:9px 10px;
+    border-radius:9px;
+    font-size:13px;
+    font-family:inherit;
+    appearance:none;
+  }
+  .toggle-group{
+    display:flex;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:3px;
+    gap:3px;
+  }
+  .toggle-group button{
+    flex:1;
+    background:transparent;
+    border:none;
+    color:var(--ink-dim);
+    padding:8px 6px;
+    font-size:12.5px;
+    font-weight:600;
+    font-family:inherit;
+    border-radius:6px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .toggle-group button.active{
+    background:#0A0B0F;
+    color:#FFFFFF;
+  }
+  .checkline{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:13px;
+    color:var(--ink-dim);
+    margin-top:14px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .checkline input{accent-color:var(--accent); width:14px; height:14px;}
+
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .legend-item:last-child{border-bottom:none;}
+  .swatch{width:11px;height:11px;border-radius:3px;flex-shrink:0;}
+  .legend-txt{font-size:12.5px; line-height:1.35;}
+  .legend-txt b{font-weight:600; display:block; font-size:13px;}
+  .legend-txt span{color:var(--ink-dim);}
+  .legend-val{margin-left:auto; font-variant-numeric:tabular-nums; font-size:14px; font-weight:600;}
+
+  .stage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:40px 20px 30px;
+    min-width:0;
+  }
+  .wheel-wrap{
+    position:relative;
+    width:min(700px, 100%);
+  }
+  .empty-msg{
+    text-align:center;
+    color:var(--ink-dim);
+    font-size:13.5px;
+    max-width:280px;
+    margin:60px auto 0;
+    line-height:1.6;
+  }
+  .caption-row{
+    margin-top:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .caption{
+    text-align:center;
+    font-size:12.5px;
+    color:var(--ink-dim);
+  }
+  .caption b{color:var(--ink);}
+  .mini-action-btn{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--ink-dim);
+    padding:6px 12px;
+    border-radius:100px;
+    font-size:11.5px;
+    font-weight:600;
+    font-family:inherit;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .mini-action-btn:hover{border-color:var(--ink); color:var(--ink);}
+
+  .overlay-legend{
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    margin-top:14px;
+    padding:14px 18px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    width:100%;
+    max-width:560px;
+  }
+  .overlay-legend-title{
+    font-size:10px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    font-weight:600;
+    margin-bottom:2px;
+  }
+  .overlay-legend-item{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:12.5px;
+    color:var(--ink-dim);
+  }
+  .overlay-legend-item b{color:var(--ink); font-weight:600;}
+  .ol-swatch-solid{width:14px; height:14px; border-radius:4px; flex-shrink:0;}
+  .ol-swatch-dashed{
+    width:16px; height:0;
+    border-top:2.5px dashed;
+    flex-shrink:0;
+  }
+  .ol-swatch-dashed-thin{
+    width:16px; height:0;
+    border-top:1.4px dashed;
+    flex-shrink:0;
+  }
+  .ol-swatch-dashed-thick{
+    width:16px; height:0;
+    border-top:3.2px dashed;
+    flex-shrink:0;
+  }
+
+  .wedge{
+    transition:d 0.6s cubic-bezier(.16,1,.3,1), opacity .3s ease, filter .15s ease, stroke-width .15s ease;
+    cursor:pointer;
+  }
+  .wedge:hover{filter:brightness(1.08); stroke-width:2.6 !important;}
+
+  .wheel-tooltip{
+    position:fixed;
+    z-index:999;
+    pointer-events:none;
+    background:#181B23;
+    color:#F4F5F8;
+    padding:9px 13px;
+    border-radius:9px;
+    font-size:12.5px;
+    line-height:1.45;
+    box-shadow:0 8px 24px rgba(20,22,30,.18);
+    opacity:0;
+    transform:translateY(4px);
+    transition:opacity .12s ease, transform .12s ease;
+    max-width:220px;
+  }
+  .wheel-tooltip.show{opacity:1; transform:translateY(0);}
+  .wheel-tooltip .tt-quad{font-weight:700; font-size:13px;}
+  .wheel-tooltip .tt-dim{color:#AEB4C2; font-size:11px; margin-top:1px;}
+  .wheel-tooltip .tt-val{font-weight:700; font-size:15px; margin-top:5px; font-variant-numeric:tabular-nums;}
+  .wheel-tooltip .tt-area{color:#8890A0; font-size:10.5px; margin-top:3px; border-top:1px solid #2C303B; padding-top:5px;}
+  .wheel-tooltip.pinned{border:1.5px solid #5B5EF0;}
+  .wedge-pref{transition:d 0.6s cubic-bezier(.16,1,.3,1);}
+  .val-label{
+    font-size:16px;
+    font-weight:700;
+    fill:#fff;
+    text-anchor:middle;
+    dominant-baseline:middle;
+    pointer-events:none;
+    font-variant-numeric:tabular-nums;
+  }
+  .val-label-outside{
+    font-size:15px;
+    font-weight:700;
+    text-anchor:middle;
+    dominant-baseline:middle;
+    pointer-events:none;
+    font-variant-numeric:tabular-nums;
+  }
+  .dim-label{
+    font-size:9.6px;
+    fill:var(--ink-dim);
+    letter-spacing:.01em;
+    transition:fill .2s ease;
+  }
+  .dim-label-active{fill:var(--accent) !important; font-weight:700;}
+  .quad-label{
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:.12em;
+  }
+  .axis-label{
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    fill:#8A93A6;
+    text-anchor:middle;
+  }
+  .grid-ring{fill:none; stroke:#E7E9F0; stroke-width:1;}
+  .ref-ring{fill:none; stroke:#CBD1DE; stroke-width:1; stroke-dasharray:2,4;}
+  .ref-ring-label{fill:#9AA2B4; font-size:8px; letter-spacing:.04em;}
+  .grid-tick{fill:#9AA2B4; font-size:8.5px;}
+  .center-circle{fill:var(--panel-2); stroke:#E3E6ED; stroke-width:1.4; transition:stroke .5s ease;}
+  .center-txt{fill:var(--ink); text-anchor:middle; font-weight:700;}
+  .center-sub{fill:var(--ink-dim); text-anchor:middle;}
+  .divider{stroke:var(--bg); stroke-width:2.5;}
+  .needle{transition: transform .7s cubic-bezier(.16,1,.3,1); transform-origin:center;}
+  .needle-dot{transition: cx .6s ease, cy .6s ease;}
+
+  .wedge-dominant{stroke-width:2 !important;}
+  .wedge-muted{ /* de-emphasis handled via fill-opacity set per-element in JS */ }
+  .label-muted{opacity:.8;}
+
+  /* ---- Insight card (premium signature element) ---- */
+  .insight-card{
+    width:100%;
+    max-width:640px;
+    margin-bottom:26px;
+    padding:20px 26px;
+    border-radius:16px;
+    background:linear-gradient(155deg, var(--panel) 0%, var(--panel-2) 100%);
+    border:1px solid var(--line);
+    border-left:4px solid var(--accent);
+    display:none;
+    opacity:0;
+    transform:translateY(6px);
+    transition:opacity .5s ease, transform .5s ease, border-left-color .4s ease;
+  }
+  .insight-card.show{display:block; opacity:1; transform:translateY(0);}
+  .insight-top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px 16px;
+  }
+  .insight-eyebrow{
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    font-weight:600;
+  }
+  .insight-name{
+    font-family:"Georgia","Iowan Old Style","Times New Roman",serif;
+    font-size:30px;
+    font-weight:700;
+    line-height:1.1;
+    margin-top:4px;
+    transition:color .4s ease;
+  }
+  .insight-figures{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-shrink:0;
+  }
+  .insight-score{
+    font-size:26px;
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+    transition:color .4s ease;
+  }
+  .insight-pct{
+    font-size:13px;
+    color:var(--ink-dim);
+    font-variant-numeric:tabular-nums;
+  }
+  .strength-badge{
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding:4px 10px;
+    border-radius:100px;
+    border:1px solid;
+    white-space:nowrap;
+  }
+  .insight-sentence-row{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px solid var(--line);
+  }
+  .insight-sentence{
+    font-size:13.5px;
+    color:var(--ink-dim);
+    line-height:1.55;
+    flex:1;
+  }
+  .insight-sentence b{color:var(--ink); font-weight:600;}
+  .copy-btn{
+    flex-shrink:0;
+    width:26px; height:26px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:7px;
+    color:var(--ink-dim);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .copy-btn:hover{color:var(--ink); border-color:var(--ink-dim);}
+  .copy-btn.copied{color:#1E8F52; border-color:#1E8F52;}
+
+  /* ---- Composition bar ---- */
+  .comp-wrap{width:100%; max-width:560px; margin-top:22px;}
+
+  /* ---- Small-multiples area gallery ---- */
+  .gallery-wrap{width:100%; max-width:900px; margin-top:34px;}
+  .gallery-hint{
+    font-size:11.5px;
+    color:var(--ink-dim);
+    margin-top:6px;
+    line-height:1.5;
+  }
+  .gallery-hint b{color:var(--ink); font-weight:600;}
+  .gallery-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));
+    gap:12px;
+    margin-top:12px;
+  }
+  .gallery-card{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 10px 10px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+    background:#fff;
+  }
+  .gallery-card:hover{border-color:var(--accent); transform:translateY(-2px); box-shadow:0 6px 18px rgba(20,22,30,.08);}
+  .gallery-card.is-active{border-color:var(--accent); border-width:2px; background:#F5F6FF;}
+  .gallery-card svg{width:100%; height:auto; max-width:120px;}
+  .gallery-card .g-name{font-size:12px; font-weight:700; margin-top:6px;}
+  .gallery-card .g-dom{font-size:10.5px; margin-top:2px; font-weight:600;}
+  .gallery-card .g-n{font-size:9.5px; color:var(--ink-dim); margin-top:1px;}
+
+  /* ---- Key findings ---- */
+  .findings-wrap{width:100%; max-width:900px; margin-top:34px;}
+  .findings-header{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-dim); font-weight:600;
+  }
+  .findings-sub{text-transform:none; letter-spacing:0; font-size:11.5px; font-weight:400; color:var(--ink-dim);}
+  .findings-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    gap:14px;
+    margin-top:14px;
+  }
+  .finding-card{
+    border:1px solid var(--line);
+    border-left:3.5px solid var(--accent);
+    border-radius:10px;
+    padding:16px 18px;
+    background:#fff;
+  }
+  .finding-card .f-title{font-size:13px; font-weight:700; margin-bottom:6px; display:flex; align-items:center; gap:7px;}
+  .finding-card .f-tag{
+    font-size:9px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+    padding:2px 7px; border-radius:100px; color:#fff; flex-shrink:0;
+  }
+  .finding-card .f-body{font-size:12.5px; color:var(--ink-dim); line-height:1.55;}
+  .finding-card .f-body b{color:var(--ink); font-weight:600;}
+  .finding-card .f-action{
+    margin-top:9px; padding-top:9px; border-top:1px dashed var(--line);
+    font-size:11.5px; color:var(--ink); line-height:1.5;
+  }
+  .finding-card .f-action b{color:var(--accent);}
+  .comp-label-row{
+    display:flex; justify-content:space-between;
+    font-size:10.5px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink-dim); margin-bottom:8px;
+  }
+  .comp-bar{
+    width:100%;
+    height:28px;
+    border-radius:8px;
+    overflow:hidden;
+    display:flex;
+    background:var(--panel);
+    border:1px solid var(--line);
+  }
+  .comp-seg{
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:11.5px;
+    font-weight:700;
+    color:#FFFFFF;
+    text-shadow:0 1px 2px rgba(0,0,0,.18);
+    transition:width .6s cubic-bezier(.16,1,.3,1);
+    white-space:nowrap;
+    overflow:hidden;
+  }
+  .comp-legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:10px;
+  }
+  .comp-legend-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:5px 11px;
+    border-radius:100px;
+    font-size:11.5px;
+    font-weight:600;
+    color:#FFFFFF;
+  }
+  .comp-legend-chip b{font-weight:700;}
+
+  /* ---- legend dominant highlight ---- */
+  .legend-item.is-dominant{
+    background:var(--panel);
+    margin:0 -14px;
+    padding:10px 14px;
+    border-radius:10px;
+    border-bottom-color:transparent;
+  }
+  .legend-item.is-isolated{
+    background:#EEF0FF;
+    margin:0 -14px;
+    padding:10px 14px;
+    border-radius:10px;
+    border-bottom-color:transparent;
+    outline:1.5px solid var(--accent);
+  }
+  .legend-item:hover{background:var(--panel); margin:0 -14px; padding:10px 14px; border-radius:10px;}
+  .legend-crown{font-size:10px; margin-left:6px; opacity:.85;}
+
+  /* ================= PRINT REPORT TEMPLATE ================= */
+  #printArea{display:none;}
+  @media print{
+    @page{ margin:11mm 14mm; }
+    header, .layout{ display:none !important; }
+    #printArea{ display:block !important; }
+    body{ background:#fff !important; }
+  }
+  #printArea{
+    background:#fff;
+    color:#1A1A1A;
+    font-family:Arial, Helvetica, sans-serif;
+    padding:0;
+    max-width:760px;
+    margin:0 auto;
+  }
+  .p-brandrow{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    border-bottom:2.5px solid #1A1A1A; padding-bottom:10px; margin-bottom:14px;
+  }
+  .p-eyebrow{font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:#777; font-weight:700; margin-bottom:5px;}
+  .p-title{font-size:20px; margin:0 0 3px; font-family:Georgia,"Times New Roman",serif; font-weight:700;}
+  .p-subtitle{font-size:10.5px; color:#666; margin:0; max-width:520px; line-height:1.4;}
+  .p-meta-box{
+    text-align:right; font-size:9.5px; color:#666; line-height:1.6; white-space:nowrap; padding-top:2px;
+  }
+  .p-meta-box b{color:#222; display:block; font-size:10px;}
+  .p-section{margin-top:12px; page-break-inside:avoid;}
+  .p-section h2{
+    font-size:11px; text-transform:uppercase; letter-spacing:.08em;
+    border-bottom:1px solid #ddd; padding-bottom:4px; margin:0 0 8px; color:#333;
+  }
+  .p-summary{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:6px;}
+  .p-summary .dom-name{font-size:19px; font-weight:700; font-family:Georgia,serif;}
+  .p-summary .dom-score{font-size:14px; font-weight:700;}
+  .p-summary .dom-pct{font-size:10.5px; color:#666;}
+  .p-badge{font-size:9px; font-weight:700; padding:3px 9px; border-radius:100px; border:1.4px solid; text-transform:uppercase;}
+  .p-sentence{font-size:11px; line-height:1.55; color:#333; margin:0;}
+  .p-sentence b{color:#111;}
+  #pWheelWrap{display:flex; justify-content:center; padding:2px 0 6px;}
+  #pWheelWrap svg{width:430px; height:430px;}
+  .p-table{width:100%; border-collapse:collapse; font-size:10px;}
+  .p-table th{
+    text-align:left; background:#f3f3f3; padding:4.5px 7px;
+    font-size:8.5px; text-transform:uppercase; letter-spacing:.04em; color:#555; font-weight:700;
+  }
+  .p-table td{padding:4px 7px; border-bottom:1px solid #eee; vertical-align:middle;}
+  .p-table tr.dom-row{background:#fafafa; font-weight:700;}
+  .p-swatch{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px; vertical-align:middle;}
+  .p-comp-bar{display:flex; width:100%; height:16px; border-radius:4px; overflow:hidden; border:1px solid #ddd;}
+  .p-comp-seg{display:flex; align-items:center; justify-content:center; font-size:8.5px; font-weight:700; color:#fff;}
+  .p-comp-legend{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+  .p-comp-legend-chip{display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:100px; font-size:9px; font-weight:600; color:#fff;}
+  .p-two-col{display:grid; grid-template-columns:1.3fr 1fr; gap:24px; align-items:start;}
+  .p-footer{margin-top:12px; padding-top:7px; border-top:1px solid #ddd; font-size:7.5px; color:#999; line-height:1.45;}
+  .p-page2{page-break-before:always; padding-top:6mm;}
+  .p-page2-header{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:8.5px; letter-spacing:.1em; text-transform:uppercase; color:#999;
+    border-bottom:1px solid #ddd; padding-bottom:8px; margin-bottom:16px;
+  }
+  .p-area-dom{display:inline-flex; align-items:center; gap:6px; font-weight:700;}
+  .p-finding{
+    border:1px solid #e5e5e5; border-left:3px solid #5B5EF0; border-radius:8px;
+    padding:11px 14px; margin-bottom:10px; page-break-inside:avoid;
+  }
+  .p-finding .pf-title{font-size:11.5px; font-weight:700; margin-bottom:4px; display:flex; align-items:center; gap:6px;}
+  .p-finding .pf-tag{font-size:8px; font-weight:700; text-transform:uppercase; color:#fff; padding:2px 6px; border-radius:100px;}
+  .p-finding .pf-body{font-size:10.5px; color:#444; line-height:1.5;}
+  .p-finding .pf-action{font-size:10px; color:#111; margin-top:6px; padding-top:6px; border-top:1px dashed #ddd; line-height:1.5;}
+  .p-print-hint{
+    font-size:9px; color:#aaa; margin-top:3px; font-style:italic;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div class="header-txt">
+      <div class="eyebrow">Instrumento para medir la Cultura Organizacional</div>
+      <h1 class="display">Radar de Perfil Cultural Organizacional</h1>
+      <p>Esta herramienta interactiva ha sido diseñada por <em>Brando Maco</em>, basado en el instrumento OCAI
+         (creado por por Kim Cameron y Robert Quinn).</p>
+    </div>
+    <div class="header-btn-col">
+      <button id="pdfBtn" class="pdf-btn" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Descargar PDF
+      </button>
+      <div class="pdf-hint">Para un PDF limpio: en el diálogo de impresión, desactiva "Encabezados y pies de página".</div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- LEFT RAIL: controls -->
+  <div class="rail">
+    <div class="block">
+      <h3>Datos</h3>
+      <label class="dropzone" id="dropzone" for="fileInput">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#181B23" stroke-width="1.7">
+          <path d="M12 3v12m0-12l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="main">Cargar archivo .xlsx</div>
+        <div class="sub">Arrastra el archivo o haz clic<br>hoja "Datos_Simulados"</div>
+      </label>
+      <input type="file" id="fileInput" accept=".xlsx,.xls">
+      <div class="status" id="status"><span class="dot"></span><span id="statusTxt">Sin archivo cargado</span></div>
+    </div>
+
+    <div class="block">
+      <h3>Área</h3>
+      <select id="areaSelect"><option value="__ALL__">Todas las áreas</option></select>
+    </div>
+
+    <div class="block">
+      <h3>Comparar con</h3>
+      <select id="compareAreaSelect"><option value="">Ninguna</option></select>
+    </div>
+
+    <div class="block">
+      <h3>Momento</h3>
+      <div class="toggle-group">
+        <button id="btnAhora" class="active">Ahora</button>
+        <button id="btnPref">Preferido</button>
+      </div>
+      <label class="checkline">
+        <input type="checkbox" id="overlayChk">
+        Superponer brecha (Preferido vs. Ahora)
+      </label>
+    </div>
+
+    <div class="block">
+      <h3>Sobre el mapeo</h3>
+      <p style="font-size:12px; color:var(--ink-dim); line-height:1.6; margin:0;">
+        Cada cuadrante del CVF equivale a una letra OCAI: <b style="color:var(--clan)">Clan = A</b>,
+        <b style="color:var(--adhoc)">Adhocracia = B</b>, <b style="color:var(--mercado)">Mercado = C</b>,
+        <b style="color:var(--jerarquia)">Jerarquía = D</b>. Los 6 gajos de cada cuadrante son las
+        6 dimensiones del instrumento. El círculo punteado marca los 25 puntos — el reparto parejo
+        si las 4 culturas pesaran lo mismo.
+      </p>
+    </div>
+  </div>
+
+  <!-- CENTER: wheel -->
+  <div class="stage">
+    <div class="insight-card" id="insightCard">
+      <div class="insight-top">
+        <div>
+          <div class="insight-eyebrow">Cultura dominante</div>
+          <div class="insight-name" id="insightName">—</div>
+        </div>
+        <div class="insight-figures">
+          <span class="strength-badge" id="strengthBadge">—</span>
+          <span class="insight-score" id="insightScore">—</span>
+          <span class="insight-pct" id="insightPct">—</span>
+        </div>
+      </div>
+      <div class="insight-sentence-row">
+        <div class="insight-sentence" id="insightSentence"></div>
+        <button class="copy-btn" id="copySentenceBtn" title="Copiar interpretación">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="wheel-wrap">
+      <div id="emptyMsg" class="empty-msg">
+        Carga un archivo Excel con los datos OCAI para generar la rueda de perfil cultural.
+      </div>
+      <svg id="wheel" viewBox="0 0 780 780" style="display:none; width:100%; height:auto;"></svg>
+      <div id="wheelTooltip" class="wheel-tooltip"></div>
+    </div>
+    <div class="caption-row">
+      <div class="caption" id="caption"></div>
+      <button class="mini-action-btn" id="downloadImgBtn" style="display:none;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Descargar imagen
+      </button>
+    </div>
+    <div class="overlay-legend" id="overlayLegend" style="display:none;"></div>
+    <div class="comp-wrap" id="compWrap" style="display:none;">
+      <div class="comp-label-row"><span>Composición cultural</span><span>% del perfil</span></div>
+      <div class="comp-bar" id="compBar"></div>
+      <div class="comp-legend" id="compLegend"></div>
+    </div>
+
+    <div class="gallery-wrap" id="galleryWrap" style="display:none;">
+      <div class="comp-label-row"><span>Comparación entre áreas</span><span>clic en una para filtrar</span></div>
+      <div class="gallery-hint">Al hacer clic en una tarjeta, esa área se aplica al filtro <b>"Área"</b> (panel izquierdo) — no al filtro <b>"Comparar con"</b>, que se elige aparte.</div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+
+    <div class="findings-wrap" id="findingsWrap" style="display:none;">
+      <div class="findings-header">
+        <span>Principales hallazgos</span>
+        <span class="findings-sub">Accionables para HR · basados en los datos cargados</span>
+      </div>
+      <div class="findings-grid" id="findingsGrid"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT RAIL: legend / scores -->
+  <div class="rail right">
+    <div class="block">
+      <h3>Puntaje por cuadrante</h3>
+      <div id="legendList"></div>
+    </div>
+    <div class="block" id="metaBlock" style="display:none;">
+      <h3>Muestra</h3>
+      <p style="font-size:12.5px; color:var(--ink-dim); line-height:1.7; margin:0;" id="metaTxt"></p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ Hidden print-only report template ============ -->
+<div id="printArea">
+  <div class="p-brandrow">
+    <div>
+      <div class="p-eyebrow">Instrumento para medir la Cultura Organizacional</div>
+      <h1 class="p-title">Radar de Perfil Cultural Organizacional</h1>
+      <p class="p-subtitle">Esta herramienta interactiva ha sido diseñada por <em>Brando Maco</em>, basado en el
+        instrumento OCAI (creado por por Kim Cameron y Robert Quinn).</p>
+    </div>
+    <div class="p-meta-box" id="pMeta"></div>
+  </div>
+
+  <div class="p-section">
+    <h2>Resumen ejecutivo</h2>
+    <div class="p-summary" id="pSummary"></div>
+    <p class="p-sentence" id="pSentence"></p>
+  </div>
+
+  <div class="p-section">
+    <h2>Rueda de perfil cultural</h2>
+    <div id="pWheelWrap"></div>
+  </div>
+
+  <div class="p-section p-two-col">
+    <div>
+      <h2>Puntaje por cuadrante</h2>
+      <table class="p-table" id="pTable"></table>
+    </div>
+    <div>
+      <h2>Composición cultural</h2>
+      <div class="p-comp-bar" id="pCompBar"></div>
+      <div class="p-comp-legend" id="pCompLegend"></div>
+    </div>
+  </div>
+
+  <div class="p-section">
+    <h2>Detalle por dimensión</h2>
+    <table class="p-table" id="pDimTable"></table>
+  </div>
+
+  <div class="p-footer">
+    Instrumento adaptado del Competing Values Framework (Cameron &amp; Quinn). El umbral de "fuerza de
+    cultura" (Fuerte / Moderada / Mixta) es una referencia orientativa definida con fines didácticos,
+    no un estándar psicométrico validado. Generado el <span id="pDate"></span>.
+  </div>
+
+  <!-- ===== Page 2: breakdown by área ===== -->
+  <div class="p-page2">
+    <div class="p-page2-header">
+      <span>RADAR DE PERFIL CULTURAL ORGANIZACIONAL — DETALLE POR ÁREA</span>
+      <span id="pMeta2"></span>
+    </div>
+    <div class="p-section" style="margin-top:0;">
+      <h2>Cultura dominante por área</h2>
+      <p class="p-sentence" style="margin-bottom:10px;">
+        Puntaje por cuadrante (0–100) para cada área, calculado de forma independiente al filtro de área
+        activo en pantalla. La cultura dominante de cada fila aparece resaltada.
+      </p>
+      <table class="p-table" id="pAreaTable"></table>
+    </div>
+  </div>
+
+  <div class="p-page2">
+    <div class="p-page2-header">
+      <span>RADAR DE PERFIL CULTURAL ORGANIZACIONAL — PRINCIPALES HALLAZGOS</span>
+      <span id="pMeta3"></span>
+    </div>
+    <div class="p-section" style="margin-top:0;">
+      <h2>Hallazgos accionables para HR</h2>
+      <p class="p-sentence" style="margin-bottom:10px;">
+        Basados exclusivamente en los datos cargados — sin inferencias externas al instrumento.
+      </p>
+      <div id="pFindings"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== Config ===================== */
+const DIMS = ["1","2","3","4","5","6"];
+const DIM_NAMES_SHORT = {
+  "1":"Características",
+  "2":"Liderazgo",
+  "3":"Personas",
+  "4":"Unión",
+  "5":"Estrategia",
+  "6":"Éxito"
+};
+const DIM_NAMES_FULL = {
+  "1":"Características dominantes",
+  "2":"Liderazgo organizacional",
+  "3":"Gestión de personas",
+  "4":"Unión organizacional",
+  "5":"Énfasis estratégico",
+  "6":"Criterios de éxito"
+};
+// quadrant definition: startAngle (deg, 0=top, clockwise), letter, color, label
+const QUADRANTS = [
+  { key:"mercado",   letra:"C", start:0,   color:"var(--mercado)",   solid:"#C22A18", label:"MERCADO",   axisEdge:"external" },
+  { key:"jerarquia", letra:"D", start:90,  color:"var(--jerarquia)", solid:"#C2860A", label:"JERARQUÍA", axisEdge:"internal" },
+  { key:"clan",      letra:"A", start:180, color:"var(--clan)",      solid:"#1E8F52", label:"CLAN",      axisEdge:"internal" },
+  { key:"adhoc",     letra:"B", start:270, color:"var(--adhoc)",     solid:"#1259B8", label:"ADHOCRACIA",axisEdge:"external" },
+];
+const CX = 390, CY = 390;
+const R_INNER = 66;       // center hub radius
+const R_OUTER = 228;      // radius representing value = 100 (wedge outer edge)
+const R_VALUE = 256;      // fixed ring where ALL value numbers sit, always — no more
+                           // inside-vs-outside decision, so no font/measurement
+                           // dependency can ever cause overlap again.
+const R_TICK  = 292;      // dimension tangential-label arc radius
+const R_QUAD  = 325;      // quadrant curved-label arc radius
+const R_AXIS  = 350;      // outer axis label radius (Foco Externo/Interno, Flexible/Estable)
+const RINGS = [20,40,60,80,100];
+
+let RAW_ROWS = null;     // parsed rows from Datos_Simulados
+let CURRENT_MOMENT = "Ahora";
+let OVERLAY = false;
+let LAST_STATE = null;   // last computed render state, used to build the print/PDF report
+let SELECTED_DIM = null; // dimension key ('1'-'6') cross-highlighted across all 4 quadrants, or null
+let ISOLATED_LETRA = null; // quadrant letra isolated via the legend, or null
+let PINNED_WEDGE = null; // {q,d} of a wedge pinned via click, keeps its tooltip open
+let COMPARE_AREA = null; // second área overlaid as a dashed contour on the wheel, or null
+
+/* ===================== File loading ===================== */
+const fileInput = document.getElementById('fileInput');
+const dropzone = document.getElementById('dropzone');
+const statusBox = document.getElementById('status');
+const statusTxt = document.getElementById('statusTxt');
+
+['dragover','dragenter'].forEach(ev=>dropzone.addEventListener(ev, e=>{e.preventDefault(); dropzone.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>dropzone.addEventListener(ev, e=>{e.preventDefault(); dropzone.classList.remove('drag');}));
+dropzone.addEventListener('drop', e=>{
+  const f = e.dataTransfer.files[0];
+  if(f) handleFile(f);
+});
+fileInput.addEventListener('change', e=>{
+  if(e.target.files[0]) handleFile(e.target.files[0]);
+});
+
+function setStatus(kind, msg){
+  statusBox.className = 'status ' + (kind||'');
+  statusTxt.textContent = msg;
+}
+
+function handleFile(file){
+  setStatus('', 'Leyendo ' + file.name + '…');
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, {type:'array'});
+      const sheetName = wb.SheetNames.find(n => /datos.?simulad/i.test(n)) || wb.SheetNames[0];
+      const ws = wb.Sheets[sheetName];
+      const json = XLSX.utils.sheet_to_json(ws, {defval:null});
+      const parsed = parseRows(json);
+      if(!parsed.length){
+        setStatus('err', 'No se encontraron columnas D#_LETRA_Momento en "'+sheetName+'".');
+        return;
+      }
+      RAW_ROWS = parsed;
+      setStatus('ok', file.name + ' — ' + parsed.length + ' filas ("' + sheetName + '")');
+      populateAreaSelect(parsed);
+      render();
+    }catch(err){
+      console.error(err);
+      setStatus('err', 'Error al leer el archivo: ' + err.message);
+    }
+  };
+  reader.onerror = function(){ setStatus('err','No se pudo leer el archivo.'); };
+  reader.readAsArrayBuffer(file);
+}
+
+function parseRows(json){
+  // expects columns like D1_A_Ahora, D1_A_Pref, ... plus "Área"
+  if(!json.length) return [];
+  const cols = Object.keys(json[0]);
+  const hasItemCols = cols.some(c => /^D\d_[ABCD]_(Ahora|Pref)$/i.test(c));
+  if(!hasItemCols) return [];
+  const areaCol = cols.find(c => /^área$|^area$/i.test(c)) || 'Área';
+  return json.map(row=>{
+    const rec = { Área: row[areaCol] ?? 'Sin área' };
+    cols.forEach(c=>{
+      const m = c.match(/^D(\d)_([ABCD])_(Ahora|Pref)$/i);
+      if(m) rec[c] = Number(row[c]) || 0;
+    });
+    return rec;
+  }).filter(r => r.Área !== undefined);
+}
+
+function populateAreaSelect(rows){
+  const sel = document.getElementById('areaSelect');
+  const areas = Array.from(new Set(rows.map(r=>r.Área))).sort();
+  sel.innerHTML = '<option value="__ALL__">Todas las áreas</option>' +
+    areas.map(a=>`<option value="${a}">${a}</option>`).join('');
+  const cmpSel = document.getElementById('compareAreaSelect');
+  cmpSel.innerHTML = '<option value="">Ninguna</option>' +
+    areas.map(a=>`<option value="${a}">${a}</option>`).join('');
+}
+
+/* ===================== Aggregation ===================== */
+function computeQuadrantDimValues(rows, momento){
+  // returns { letra: { dimNum: avgValue } }
+  const out = {};
+  QUADRANTS.forEach(q => out[q.letra] = {});
+  QUADRANTS.forEach(q=>{
+    DIMS.forEach(d=>{
+      const col = `D${d}_${q.letra}_${momento}`;
+      const vals = rows.map(r=>r[col]).filter(v=>typeof v === 'number');
+      const avg = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
+      out[q.letra][d] = avg;
+    });
+  });
+  return out;
+}
+
+function quadrantTotal(dimVals, letra){
+  const vals = DIMS.map(d=>dimVals[letra][d]);
+  return vals.reduce((a,b)=>a+b,0) / vals.length;
+}
+
+function getSortedQuadrants(dimVals){
+  const scores = QUADRANTS.map(q=>({
+    ...q,
+    score: quadrantTotal(dimVals, q.letra)
+  }));
+  const sum = scores.reduce((a,s)=>a+s.score,0) || 1;
+  scores.forEach(s => s.pct = (s.score/sum)*100);
+  scores.sort((a,b)=>b.score-a.score);
+  return scores;
+}
+
+function strengthLabel(score){
+  if(score >= 40) return {text:'Fuerte', color:'#4ADE80'};
+  if(score >= 30) return {text:'Moderada', color:'#FBBF24'};
+  return {text:'Mixta', color:'#94A3B8'};
+}
+
+/* ===================== Geometry helpers ===================== */
+function polar(cx, cy, r, angleDeg){
+  const a = (angleDeg - 90) * Math.PI/180; // 0deg = top
+  return [cx + r*Math.cos(a), cy + r*Math.sin(a)];
+}
+function arcPath(cx, cy, rInner, rOuter, a0, a1){
+  const [x0,y0] = polar(cx,cy,rOuter,a0);
+  const [x1,y1] = polar(cx,cy,rOuter,a1);
+  const [x2,y2] = polar(cx,cy,rInner,a1);
+  const [x3,y3] = polar(cx,cy,rInner,a0);
+  const large = (a1-a0) > 180 ? 1 : 0;
+  return `M ${x0} ${y0} A ${rOuter} ${rOuter} 0 ${large} 1 ${x1} ${y1} L ${x2} ${y2} A ${rInner} ${rInner} 0 ${large} 0 ${x3} ${y3} Z`;
+}
+function valueToR(v, maxV){
+  const clamped = Math.max(0, Math.min(v, maxV));
+  return R_INNER + (clamped/maxV) * (R_OUTER - R_INNER);
+}
+
+/* ===================== Interactive tooltip ===================== */
+function state_areaLabel(areaSel){
+  return areaSel === '__ALL__' ? 'Todas las áreas' : areaSel;
+}
+
+/* ===================== Precise text measurement ===================== */
+// Uses a real canvas measurement (not a heuristic char-width guess) so value
+// labels are sized to actually fit their wedge's arc, regardless of font
+// metrics — this is what makes the auto-fit robust across browsers/fonts.
+const _measureCanvas = document.createElement('canvas');
+const _measureCtx = _measureCanvas.getContext('2d');
+function measuredFontSizeToFit(text, availPx, weight, family, maxFont, minFont){
+  _measureCtx.font = `${weight} 100px ${family}`;
+  const widthAt100 = _measureCtx.measureText(text).width || (text.length * 60);
+  let size = (availPx / widthAt100) * 100;
+  size = Math.min(maxFont, size);
+  size = Math.max(0, size);
+  return size; // raw fitted size — caller decides what "too small to place inside" means
+}
+const wheelTooltipEl = document.getElementById('wheelTooltip');
+function showWheelTooltip(evt, q, dimNum, val, areaLabel){
+  wheelTooltipEl.innerHTML = `
+    <div class="tt-quad" style="color:${q.solid}">${q.label[0]+q.label.slice(1).toLowerCase()}</div>
+    <div class="tt-dim">${DIM_NAMES_FULL[dimNum]}</div>
+    <div class="tt-val">${Math.round(val)} pts</div>
+    <div class="tt-area">${areaLabel}${PINNED_WEDGE ? ' · clic para soltar' : ''}</div>
+  `;
+  wheelTooltipEl.classList.add('show');
+  wheelTooltipEl.classList.toggle('pinned', !!PINNED_WEDGE);
+  moveWheelTooltip(evt);
+}
+function moveWheelTooltip(evt){
+  if(PINNED_WEDGE) return; // stays put once pinned
+  const pad = 16;
+  let x = evt.clientX + pad;
+  let y = evt.clientY + pad;
+  if(x + 230 > window.innerWidth) x = evt.clientX - 230 - pad;
+  if(y + 110 > window.innerHeight) y = evt.clientY - 110 - pad;
+  wheelTooltipEl.style.left = x + 'px';
+  wheelTooltipEl.style.top = y + 'px';
+}
+function hideWheelTooltip(){
+  if(PINNED_WEDGE) return; // ignore hover-out while pinned
+  wheelTooltipEl.classList.remove('show');
+}
+function togglePinWheelTooltip(evt, q, dimNum, val, areaLabel){
+  evt.stopPropagation();
+  const same = PINNED_WEDGE && PINNED_WEDGE.q === q.letra && PINNED_WEDGE.d === dimNum;
+  if(same){
+    PINNED_WEDGE = null;
+    wheelTooltipEl.classList.remove('show','pinned');
+  }else{
+    PINNED_WEDGE = {q:q.letra, d:dimNum};
+    showWheelTooltip(evt, q, dimNum, val, areaLabel);
+  }
+}
+document.addEventListener('click', ()=>{
+  if(PINNED_WEDGE){
+    PINNED_WEDGE = null;
+    wheelTooltipEl.classList.remove('show','pinned');
+  }
+});
+
+/* ===================== Render ===================== */
+function buildStaticFrame(svg){
+  svg.innerHTML = '';
+  const ns = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs){
+    const e = document.createElementNS(ns, tag);
+    for(const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  // grid rings
+  RINGS.forEach(v=>{
+    const r = R_INNER + (v/100)*(R_OUTER-R_INNER);
+    svg.appendChild(el('circle', {cx:CX, cy:CY, r:r, class:'grid-ring'}));
+  });
+  svg.appendChild(el('circle', {cx:CX, cy:CY, r:R_OUTER, class:'grid-ring'}));
+  // reference ring at value=25 — the "even split" baseline across 4 quadrants (see "Sobre el mapeo" for explanation)
+  const rRef = R_INNER + (25/100)*(R_OUTER-R_INNER);
+  svg.appendChild(el('circle', {cx:CX, cy:CY, r:rRef, class:'ref-ring'}));
+  // strong outer contour so the boundary of the whole radar is unambiguous
+  svg.appendChild(el('circle', {cx:CX, cy:CY, r:R_OUTER, fill:'none', stroke:'#181B23', 'stroke-width':1.6, 'stroke-opacity':0.35}));
+  // axis labels — sit in the small gaps between quadrant curved labels, further out
+  const axisTexts = [
+    {t:'FOCO EXTERNO', x:CX, y:CY-R_AXIS+2},
+    {t:'FOCO INTERNO', x:CX, y:CY+R_AXIS+6},
+  ];
+  axisTexts.forEach(a=>{
+    const t = el('text', {x:a.x, y:a.y, class:'axis-label'});
+    t.textContent = a.t;
+    svg.appendChild(t);
+  });
+  const flexT = el('text', {x:CX-R_AXIS, y:CY, class:'axis-label', transform:`rotate(-90 ${CX-R_AXIS} ${CY})`});
+  flexT.textContent = 'FLEXIBLE';
+  svg.appendChild(flexT);
+  const stabT = el('text', {x:CX+R_AXIS, y:CY, class:'axis-label', transform:`rotate(90 ${CX+R_AXIS} ${CY})`});
+  stabT.textContent = 'ESTABLE';
+  svg.appendChild(stabT);
+}
+
+function render(){
+  const svg = document.getElementById('wheel');
+  const emptyMsg = document.getElementById('emptyMsg');
+  if(!RAW_ROWS){
+    svg.style.display = 'none';
+    emptyMsg.style.display = 'block';
+    return;
+  }
+  emptyMsg.style.display = 'none';
+  svg.style.display = 'block';
+
+  const areaSel = document.getElementById('areaSelect').value;
+  const rows = areaSel === '__ALL__' ? RAW_ROWS : RAW_ROWS.filter(r=>r.Área === areaSel);
+
+  const ns = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs){
+    const e = document.createElementNS(ns, tag);
+    for(const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  buildStaticFrame(svg);
+
+  const dimValsAhora = computeQuadrantDimValues(rows, 'Ahora');
+  const dimValsPref  = computeQuadrantDimValues(rows, 'Pref');
+  const primary = CURRENT_MOMENT === 'Ahora' ? dimValsAhora : dimValsPref;
+  const secondary = CURRENT_MOMENT === 'Ahora' ? dimValsPref : dimValsAhora;
+
+  // second área overlaid as a dashed contour, independent of the Ahora/Preferido overlay
+  let compareVals = null;
+  if(COMPARE_AREA){
+    const compareRows = RAW_ROWS.filter(r=>r.Área === COMPARE_AREA);
+    compareVals = computeQuadrantDimValues(compareRows, CURRENT_MOMENT);
+  }
+
+  const sortedPrimary = getSortedQuadrants(primary);
+  const dominant = sortedPrimary[0];
+  const second = sortedPrimary[1];
+  const weakest = sortedPrimary[3];
+  const strength = strengthLabel(dominant.score);
+
+  // glow filters — one per quadrant color, so any highlighted wedge (whether
+  // highlighted because it's dominant, because its dimension was clicked, or
+  // because its quadrant was isolated from the legend) glows in its own color
+  const defs = el('defs', {});
+  QUADRANTS.forEach(q=>{
+    const filter = el('filter', {id:'glow-'+q.letra, x:'-60%', y:'-60%', width:'220%', height:'220%'});
+    filter.appendChild(el('feDropShadow', {dx:0, dy:0, stdDeviation:5, 'flood-color':q.solid, 'flood-opacity':0.6}));
+    defs.appendChild(filter);
+  });
+  svg.appendChild(defs);
+
+  const wedgeGroup = el('g', {});
+  const labelGroup = el('g', {});
+  const outsideLabelGroup = el('g', {});
+  const dimLabelGroup = el('g', {});
+  const quadLabelGroup = el('g', {});
+
+  QUADRANTS.forEach(q=>{
+    const isDominant = q.letra === dominant.letra;
+    const step = 90/DIMS.length;
+    DIMS.forEach((d,i)=>{
+      const a0 = q.start + i*step;
+      const a1 = a0 + step;
+      const val = primary[q.letra][d];
+      const r = valueToR(val, 100);
+
+      // unified highlight logic: an isolated quadrant (legend click) wins,
+      // then a selected dimension (tick-label click), then the default
+      // dominant-quadrant highlight.
+      const isHighlighted = ISOLATED_LETRA ? (q.letra === ISOLATED_LETRA)
+                            : SELECTED_DIM ? (d === SELECTED_DIM)
+                            : isDominant;
+
+      // main wedge (primary moment)
+      const path = arcPath(CX, CY, R_INNER, r, a0+0.6, a1-0.6);
+      const wAttrs = {
+        d:path,
+        class: 'wedge' + (isHighlighted ? ' wedge-dominant' : ' wedge-muted'),
+        fill:q.solid,
+        'fill-opacity': isHighlighted ? 1 : 0.5,
+        stroke: '#FFFFFF',
+        'stroke-width': isHighlighted ? 2 : 1.4
+      };
+      if(isHighlighted) wAttrs.filter = `url(#glow-${q.letra})`;
+      const w = el('path', wAttrs);
+      // interactive tooltip: hover previews, click pins it open
+      w.addEventListener('mouseenter', (evt)=>{
+        if(!PINNED_WEDGE) showWheelTooltip(evt, q, d, val, state_areaLabel(areaSel));
+      });
+      w.addEventListener('mousemove', (evt)=>{ if(!PINNED_WEDGE) moveWheelTooltip(evt); });
+      w.addEventListener('mouseleave', hideWheelTooltip);
+      w.addEventListener('click', (evt)=> togglePinWheelTooltip(evt, q, d, val, state_areaLabel(areaSel)));
+      wedgeGroup.appendChild(w);
+
+      // overlay: secondary moment as outline
+      if(OVERLAY){
+        const val2 = secondary[q.letra][d];
+        const r2 = valueToR(val2, 100);
+        const path2 = arcPath(CX, CY, R_INNER, r2, a0+0.6, a1-0.6);
+        const w2 = el('path', {d:path2, class:'wedge-pref', fill:'none', stroke:'#181B23', 'stroke-width':1.6, 'stroke-dasharray':'3,2'});
+        wedgeGroup.appendChild(w2);
+      }
+
+      // overlay: comparison área as a bold black dashed contour
+      if(compareVals){
+        const val3 = compareVals[q.letra][d];
+        const r3 = valueToR(val3, 100);
+        const path3 = arcPath(CX, CY, R_INNER, r3, a0+0.6, a1-0.6);
+        const w3 = el('path', {d:path3, fill:'none', stroke:'#000000', 'stroke-width':3, 'stroke-dasharray':'2,4', 'stroke-linecap':'round'});
+        wedgeGroup.appendChild(w3);
+      }
+
+      // value label — ALWAYS placed on a fixed ring just outside the wedges,
+      // never inside them. This is deliberate: an inside placement has to
+      // adapt its font size to whatever radius/arc a given value happens to
+      // produce, which depends on font metrics that vary by browser/OS and
+      // on how large the wheel happens to be rendered — exactly the kind of
+      // thing that kept causing crowding in some environments but not others.
+      // A fixed outside ring sidesteps that entirely: every one of the 24
+      // numbers gets the same generous, unconditional amount of space (this
+      // ring's circumference divided into 24 equal slots), so the same fixed
+      // font size is always safely legible everywhere, with a thin leader
+      // line back to its wedge so it's unambiguous which value belongs to
+      // which slice.
+      const midA = (a0+a1)/2;
+      const valText = String(Math.round(val));
+      const [tipX, tipY] = polar(CX, CY, Math.max(r, R_INNER+6), midA);
+      const [ox, oy] = polar(CX, CY, R_VALUE, midA);
+      const leader = el('line', {
+        x1:tipX, y1:tipY, x2:ox, y2:oy,
+        stroke:q.solid, 'stroke-width':1, 'stroke-opacity':isHighlighted?0.7:0.35,
+        'stroke-dasharray':'1.5,2', style:'pointer-events:none;'
+      });
+      outsideLabelGroup.appendChild(leader);
+      const ot = el('text', {
+        x:ox, y:oy,
+        'text-anchor':'middle', 'dominant-baseline':'middle',
+        class: isHighlighted ? 'val-label-outside' : 'val-label-outside label-muted',
+        fill:q.solid,
+        style:'pointer-events:none;'
+      });
+      ot.textContent = valText;
+      outsideLabelGroup.appendChild(ot);
+      // wedge itself still carries the tooltip (see below), so the exact
+      // value is always available on hover in addition to the number shown.
+
+      // dimension label — tangential text following a small arc at R_TICK,
+      // spanning the same angular slice as the wedge so it never collides with neighbors.
+      // Also clickable: cross-highlights this dimension across all 4 quadrants.
+      const tickPathId = 'tick-' + q.key + '-' + d;
+      const flip = midA > 90 && midA < 270; // bottom half: flip so text isn't upside-down
+      const [ts_x, ts_y] = polar(CX, CY, R_TICK, flip ? a1-0.3 : a0+0.3);
+      const [te_x, te_y] = polar(CX, CY, R_TICK, flip ? a0+0.3 : a1-0.3);
+      const sweep = flip ? 0 : 1;
+      const tickPath = el('path', {
+        id: tickPathId,
+        d: `M ${ts_x} ${ts_y} A ${R_TICK} ${R_TICK} 0 0 ${sweep} ${te_x} ${te_y}`,
+        fill:'none', stroke:'none'
+      });
+      dimLabelGroup.appendChild(tickPath);
+      const dimIsSelected = SELECTED_DIM === d;
+      const dt = el('text', {
+        class:'dim-label' + (isHighlighted ? '' : ' label-muted') + (dimIsSelected ? ' dim-label-active' : '')
+      });
+      dt.style.cursor = 'pointer';
+      const dtp = el('textPath', {href:'#'+tickPathId, startOffset:'50%', 'text-anchor':'middle'});
+      dtp.textContent = DIM_NAMES_SHORT[d];
+      const titleEl = el('title', {});
+      titleEl.textContent = `${DIM_NAMES_FULL[d]} — clic para comparar en los 4 cuadrantes`;
+      dt.appendChild(titleEl);
+      dt.appendChild(dtp);
+      dt.addEventListener('click', (evt)=>{
+        evt.stopPropagation();
+        SELECTED_DIM = SELECTED_DIM === d ? null : d;
+        ISOLATED_LETRA = null;
+        render();
+      });
+      dimLabelGroup.appendChild(dt);
+    });
+
+    // quadrant curved label via textPath (further out than dimension ticks)
+    const pathId = 'arcpath-' + q.key;
+    const [sx,sy] = polar(CX, CY, R_QUAD, q.start+5);
+    const [ex,ey] = polar(CX, CY, R_QUAD, q.start+85);
+    const invisiblePath = el('path', {
+      id: pathId,
+      d: `M ${sx} ${sy} A ${R_QUAD} ${R_QUAD} 0 0 1 ${ex} ${ey}`,
+      fill:'none', stroke:'none'
+    });
+    quadLabelGroup.appendChild(invisiblePath);
+    const quadOpacity = ISOLATED_LETRA ? (q.letra === ISOLATED_LETRA ? 1 : 0.4)
+                        : SELECTED_DIM ? 0.75
+                        : (isDominant ? 1 : 0.55);
+    const qt = el('text', {class:'quad-label', fill:q.solid, opacity: quadOpacity});
+    qt.style.cursor = 'pointer';
+    const qTitle = el('title', {});
+    qTitle.textContent = `${q.label[0]+q.label.slice(1).toLowerCase()} — clic para aislar este cuadrante`;
+    qt.appendChild(qTitle);
+    const tp = el('textPath', {href:'#'+pathId, startOffset:'50%', 'text-anchor':'middle'});
+    tp.textContent = q.label;
+    qt.appendChild(tp);
+    qt.addEventListener('click', (evt)=>{
+      evt.stopPropagation();
+      ISOLATED_LETRA = ISOLATED_LETRA === q.letra ? null : q.letra;
+      SELECTED_DIM = null;
+      render();
+    });
+    quadLabelGroup.appendChild(qt);
+  });
+
+  svg.appendChild(wedgeGroup);
+  svg.appendChild(dimLabelGroup);
+  svg.appendChild(quadLabelGroup);
+  svg.appendChild(outsideLabelGroup);
+  svg.appendChild(labelGroup);
+
+  // center hub with dominant-color accent ring + compass needle
+  const hub = el('circle', {cx:CX, cy:CY, r:R_INNER, class:'center-circle', style:`stroke:${dominant.solid}; cursor:pointer;`});
+  hub.addEventListener('dblclick', (evt)=>{
+    evt.stopPropagation();
+    resetAllFilters();
+  });
+  const hubTitle = el('title', {});
+  hubTitle.textContent = 'Doble clic para restablecer todos los filtros';
+  hub.appendChild(hubTitle);
+  svg.appendChild(hub);
+
+  const needleAngle = q => (QUADRANTS.find(qq=>qq.letra===q.letra).start) + 45;
+  const needleLen = R_INNER - 14;
+  const [nx, ny] = polar(CX, CY, needleLen, needleAngle(dominant));
+  const needleLine = el('line', {x1:CX, y1:CY, x2:nx, y2:ny, stroke:dominant.solid, 'stroke-width':2.5, 'stroke-linecap':'round', class:'needle', style:'pointer-events:none;'});
+  svg.appendChild(needleLine);
+  const needleDot = el('circle', {cx:nx, cy:ny, r:4.5, fill:dominant.solid, class:'needle-dot', style:'pointer-events:none;'});
+  svg.appendChild(needleDot);
+  const needleHub = el('circle', {cx:CX, cy:CY, r:4, fill:dominant.solid, style:'pointer-events:none;'});
+  svg.appendChild(needleHub);
+
+  const ct3 = el('text', {x:CX, y:CY, class:'center-sub', 'font-size':'11', style:'pointer-events:none;'});
+  ct3.textContent = areaSel === '__ALL__' ? 'Todas las áreas' : areaSel;
+  svg.appendChild(ct3);
+
+  // right rail legend (sorted by score, dominant highlighted)
+  renderLegend(sortedPrimary, dominant);
+
+  // meta
+  document.getElementById('metaBlock').style.display = 'block';
+  document.getElementById('metaTxt').textContent =
+    `${rows.length} colaboradores` + (areaSel!=='__ALL__' ? ` en ${areaSel}` : ' en total') + '.';
+
+  // caption
+  document.getElementById('caption').innerHTML =
+    `Mostrando <b>${CURRENT_MOMENT === 'Ahora' ? 'cultura actual' : 'cultura preferida'}</b>` +
+    (OVERLAY ? ' con el contorno punteado de la brecha superpuesta.' : '. Activa la brecha en el panel izquierdo para comparar.') +
+    (compareVals ? ` <span style="color:#000000; font-weight:600;">· comparando con ${COMPARE_AREA}</span>` : '');
+
+  // legend clarifying what each overlay style represents on the wheel
+  const olLegend = document.getElementById('overlayLegend');
+  const olItems = [];
+  if(OVERLAY || compareVals){
+    olItems.push(`<span class="overlay-legend-item"><span class="ol-swatch-solid" style="background:${dominant.solid}"></span>Relleno sólido = <b>${state_areaLabel(areaSel)}</b> (${CURRENT_MOMENT === 'Ahora' ? 'Ahora' : 'Preferido'})</span>`);
+  }
+  if(OVERLAY){
+    olItems.push(`<span class="overlay-legend-item"><span class="ol-swatch-dashed-thin" style="border-color:#181B23"></span>Punteado fino = <b>${state_areaLabel(areaSel)}</b> (${CURRENT_MOMENT === 'Ahora' ? 'Preferido' : 'Ahora'}) — brecha superpuesta</span>`);
+  }
+  if(compareVals){
+    olItems.push(`<span class="overlay-legend-item"><span class="ol-swatch-dashed-thick" style="border-color:#000000"></span>Punteado grueso = <b>${COMPARE_AREA}</b> (${CURRENT_MOMENT === 'Ahora' ? 'Ahora' : 'Preferido'}) — área comparada</span>`);
+  }
+  if(olItems.length){
+    olLegend.innerHTML = `<div class="overlay-legend-title">Qué representa cada línea</div>` + olItems.join('');
+    olLegend.style.display = 'flex';
+  }else{
+    olLegend.style.display = 'none';
+  }
+
+  // insight card
+  const card = document.getElementById('insightCard');
+  card.classList.add('show');
+  card.style.borderLeftColor = dominant.solid;
+  document.getElementById('insightName').textContent = dominant.label[0] + dominant.label.slice(1).toLowerCase();
+  document.getElementById('insightName').style.color = dominant.solid;
+  document.getElementById('insightScore').textContent = dominant.score.toFixed(1) + ' pts';
+  document.getElementById('insightScore').style.color = dominant.solid;
+  document.getElementById('insightPct').textContent = dominant.pct.toFixed(0) + '% del perfil';
+  const badge = document.getElementById('strengthBadge');
+  badge.textContent = strength.text;
+  badge.style.color = strength.color;
+  badge.style.borderColor = strength.color;
+  const gapWeakest = (dominant.score - weakest.score).toFixed(1);
+  document.getElementById('insightSentence').innerHTML =
+    `Esta organización (${areaSel==='__ALL__'?'todas las áreas':areaSel}) muestra una cultura predominantemente de ` +
+    `<b style="color:${dominant.solid}">${dominant.label[0]+dominant.label.slice(1).toLowerCase()}</b> (${dominant.score.toFixed(1)} pts), ` +
+    `seguida de <b>${second.label[0]+second.label.slice(1).toLowerCase()}</b> (${second.score.toFixed(1)} pts). ` +
+    `La brecha frente a ${weakest.label[0]+weakest.label.slice(1).toLowerCase()} es de ${gapWeakest} pts — ` +
+    `perfil de fuerza <b>${strength.text.toLowerCase()}</b>.`;
+
+  // composition bar (100% stacked)
+  document.getElementById('compWrap').style.display = 'block';
+  const compBar = document.getElementById('compBar');
+  compBar.innerHTML = '';
+  sortedPrimary.forEach(s=>{
+    const seg = document.createElement('div');
+    seg.className = 'comp-seg';
+    seg.style.width = s.pct.toFixed(1) + '%';
+    seg.style.background = s.solid;
+    seg.title = `${s.label}: ${s.pct.toFixed(0)}%`;
+    seg.textContent = s.pct >= 10 ? s.pct.toFixed(0)+'%' : '';
+    compBar.appendChild(seg);
+  });
+  document.getElementById('compLegend').innerHTML = sortedPrimary.map(s=>
+    `<span class="comp-legend-chip" style="background:${s.solid}">${s.label[0]+s.label.slice(1).toLowerCase()}</span>`
+  ).join('');
+
+  // store computed state for the PDF/print report
+  LAST_STATE = {
+    areaSel, rows, dimValsAhora, dimValsPref, sortedPrimary, dominant, second, weakest, strength,
+    momentLabel: CURRENT_MOMENT === 'Ahora' ? 'Cultura actual' : 'Cultura preferida',
+    areaBreakdown: computeAreaBreakdown(CURRENT_MOMENT)
+  };
+  document.getElementById('pdfBtn').disabled = false;
+  document.getElementById('downloadImgBtn').style.display = 'flex';
+  renderAreaGallery();
+  renderFindings(LAST_STATE);
+}
+
+/* ===================== Small-multiples área gallery ===================== */
+function miniWheelSVGString(scores, dominantLetra){
+  const cx=60, cy=60, rOuter=52, rInner=20;
+  let wedges = '';
+  QUADRANTS.forEach(q=>{
+    const val = scores[q.letra];
+    const r = rInner + (Math.min(Math.max(val,0),100)/100)*(rOuter-rInner);
+    const isDom = q.letra===dominantLetra;
+    const path = arcPath(cx, cy, rInner, r, q.start+1.5, q.start+90-1.5);
+    wedges += `<path d="${path}" fill="${q.solid}" fill-opacity="${isDom?1:0.4}" stroke="#fff" stroke-width="${isDom?1.4:0.8}"/>`;
+  });
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="#E7E9F0" stroke-width="1"/>
+    ${wedges}
+    <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#fff" stroke="#E3E6ED" stroke-width="1"/>
+  </svg>`;
+}
+
+function renderAreaGallery(){
+  const wrap = document.getElementById('galleryWrap');
+  const grid = document.getElementById('galleryGrid');
+  if(!RAW_ROWS){ wrap.style.display='none'; return; }
+  const areas = Array.from(new Set(RAW_ROWS.map(r=>r.Área))).sort();
+  if(areas.length < 2){ wrap.style.display='none'; return; }
+  wrap.style.display = 'block';
+  const currentAreaSel = document.getElementById('areaSelect').value;
+  grid.innerHTML = areas.map(area=>{
+    const areaRows = RAW_ROWS.filter(r=>r.Área===area);
+    const dimVals = computeQuadrantDimValues(areaRows, CURRENT_MOMENT);
+    const sorted = getSortedQuadrants(dimVals);
+    const dom = sorted[0];
+    const scores = {};
+    QUADRANTS.forEach(q=>{ scores[q.letra] = quadrantTotal(dimVals, q.letra); });
+    const isActive = currentAreaSel === area;
+    return `<div class="gallery-card${isActive?' is-active':''}" data-area="${area.replace(/"/g,'&quot;')}">
+      ${miniWheelSVGString(scores, dom.letra)}
+      <div class="g-name">${area}</div>
+      <div class="g-dom" style="color:${dom.solid}">${dom.label[0]+dom.label.slice(1).toLowerCase()} · ${dom.score.toFixed(0)} pts</div>
+      <div class="g-n">n=${areaRows.length}</div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.gallery-card').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      document.getElementById('areaSelect').value = card.dataset.area;
+      render();
+    });
+  });
+}
+
+/* ===================== Key findings (data-grounded, no invented claims) ===================== */
+function computeFindings(s){
+  const findings = [];
+  const domName = s.dominant.label[0]+s.dominant.label.slice(1).toLowerCase();
+  const secondName = s.second.label[0]+s.second.label.slice(1).toLowerCase();
+  const weakName = s.weakest.label[0]+s.weakest.label.slice(1).toLowerCase();
+  const areaLabel = s.areaSel === '__ALL__' ? 'todas las áreas' : s.areaSel;
+  const primaryVals = s.momentLabel === 'Cultura actual' ? s.dimValsAhora : s.dimValsPref;
+
+  // ============ 1. PERFIL — cultura dominante y qué implica ============
+  findings.push({
+    tag:'Perfil', color:s.dominant.solid,
+    title:`Cultura ${domName} predominante (${s.strength.text.toLowerCase()})`,
+    body:`El perfil agregado (${areaLabel}, n=${s.rows.length}) muestra <b>${domName}</b> como cultura dominante con `+
+         `<b>${s.dominant.score.toFixed(1)} pts</b> (${s.dominant.pct.toFixed(0)}% del perfil), seguida de `+
+         `<b>${secondName}</b> (${s.second.score.toFixed(1)} pts, ${s.second.pct.toFixed(0)}%). Con una fuerza de cultura `+
+         `<b>${s.strength.text.toLowerCase()}</b>, esto indica ${s.strength.text==='Fuerte' ? 'una identidad cultural muy homogénea y fácil de reconocer para los colaboradores' : s.strength.text==='Moderada' ? 'una identidad reconocible pero conviviendo con rasgos secundarios relevantes' : 'un perfil sin un rasgo claramente dominante, con las 4 culturas relativamente repartidas'}.`,
+    action:`Usar este perfil como línea base antes de cualquier intervención de cambio cultural, rediseño organizacional o comunicación de valores corporativos.`
+  });
+
+  // ============ 2. BALANCE CULTURAL — concentración vs. equilibrio entre las 4 culturas ============
+  const range4 = s.dominant.score - s.weakest.score;
+  const balanceLevel = range4 >= 25 ? 'muy concentrada en un solo cuadrante' : range4 >= 15 ? 'moderadamente concentrada' : 'relativamente equilibrada entre los 4 cuadrantes';
+  findings.push({
+    tag:'Balance', color:'#5B5EF0',
+    title:`Cultura ${range4>=15?'concentrada':'equilibrada'}: rango de ${range4.toFixed(1)} pts entre extremos`,
+    body:`Entre la cultura más fuerte (<b>${domName}</b>, ${s.dominant.score.toFixed(1)} pts) y la más débil (<b>${weakName}</b>, `+
+         `${s.weakest.score.toFixed(1)} pts) hay ${range4.toFixed(1)} pts de diferencia. Esto sitúa a la organización con una `+
+         `cultura <b>${balanceLevel}</b>. ${range4>=15
+           ? 'Las culturas concentradas suelen dar una identidad clara y consistente, pero pueden volverse rígidas si el negocio necesita moverse hacia el cuadrante menos desarrollado.'
+           : 'Las culturas equilibradas dan versatilidad para operar bajo distintas lógicas, pero pueden carecer de una identidad cultural distintiva y fácil de comunicar.'}`,
+    action: range4>=15
+      ? `Aprovechar esta identidad cultural fuerte para consolidar prácticas y mensajes, vigilando que no se vuelva una limitante si la estrategia exige mayor presencia de ${weakName}.`
+      : `Reforzar la comunicación de una identidad cultural clara — sin un rasgo dominante fuerte, los colaboradores pueden recibir señales culturales mixtas o inconsistentes.`
+  });
+
+  // ============ 3. BRECHA — Ahora vs. Preferido ============
+  const gaps = QUADRANTS.map(q=>{
+    const now = quadrantTotal(s.dimValsAhora, q.letra);
+    const pref = quadrantTotal(s.dimValsPref, q.letra);
+    return {q, now, pref, gap: pref-now};
+  });
+  const maxGap = gaps.reduce((a,b)=> b.gap>a.gap?b:a);
+  const minGap = gaps.reduce((a,b)=> b.gap<a.gap?b:a);
+  const maxName = maxGap.q.label[0]+maxGap.q.label.slice(1).toLowerCase();
+  const minName = minGap.q.label[0]+minGap.q.label.slice(1).toLowerCase();
+  const gapMagnitude = Math.max(Math.abs(maxGap.gap), Math.abs(minGap.gap));
+  const gapLevel = gapMagnitude >= 10 ? 'significativa' : gapMagnitude >= 5 ? 'moderada' : 'modesta, dentro de un rango esperable de variación';
+  findings.push({
+    tag:'Brecha', color:'#C2860A',
+    title:`Brecha ${gapLevel==='modesta, dentro de un rango esperable de variación'?'modesta':gapLevel} entre cultura actual y preferida`,
+    body:`La mayor brecha positiva (Preferido − Ahora) está en <b>${maxName}</b>: de ${maxGap.now.toFixed(1)} a `+
+         `${maxGap.pref.toFixed(1)} pts (+${maxGap.gap.toFixed(1)}). La mayor brecha negativa está en `+
+         `<b>${minName}</b>: ${minGap.gap.toFixed(1)} pts. En conjunto, esto es una brecha <b>${gapLevel}</b>` +
+         (gapMagnitude>=5 ? ` — los colaboradores expresan una aspiración de cambio real, no ruido de muestreo.` : `, lo que sugiere que los colaboradores están relativamente conformes con la cultura actual.`),
+    action: gapMagnitude>=5
+      ? `Diseñar iniciativas que refuercen prácticas de ${maxName} sin descuidar los procesos actuales de ${minName}, que la organización valora mantener.`
+      : `No se requiere una intervención urgente de cambio cultural; monitorear esta brecha periódicamente para detectar si crece con el tiempo.`
+  });
+
+  // ============ 4. CONSISTENCIA ENTRE ÁREAS — fragmentación cultural ============
+  if(s.areaBreakdown && s.areaBreakdown.length >= 2){
+    const momentoKey = s.momentLabel === 'Cultura actual' ? 'Ahora' : 'Pref';
+    const areaData = s.areaBreakdown.map(a=>{
+      const areaRows = RAW_ROWS.filter(r=>r.Área===a.area);
+      const score = quadrantTotal(computeQuadrantDimValues(areaRows, momentoKey), s.dominant.letra);
+      return {area:a.area, score, ownDominant:a.dominant};
+    });
+    const total = areaData.length;
+    const sharing = areaData.filter(x=>x.ownDominant.letra === s.dominant.letra);
+    const divergent = areaData.filter(x=>x.ownDominant.letra !== s.dominant.letra);
+    const scores = areaData.map(x=>x.score);
+    const rangeAreas = Math.max(...scores) - Math.min(...scores);
+    const pctSharing = Math.round(sharing.length/total*100);
+    const isFragmented = divergent.length > 0;
+    const divergentNames = divergent.map(d=>`${d.area} (${d.ownDominant.label[0]+d.ownDominant.label.slice(1).toLowerCase()}, ${d.ownDominant.score.toFixed(1)} pts)`).join(', ');
+    findings.push({
+      tag:'Consistencia', color: isFragmented ? '#C22A18' : '#1E8F52',
+      title: isFragmented
+        ? `Fragmentación cultural entre áreas (${sharing.length}/${total} comparten ${domName})`
+        : `Cultura consistente entre las ${total} áreas evaluadas`,
+      body:`<b>${sharing.length} de ${total} áreas</b> (${pctSharing}%) comparten <b>${domName}</b> como cultura dominante. `+
+           `Su puntaje en esta dimensión varía entre ${Math.min(...scores).toFixed(1)} y ${Math.max(...scores).toFixed(1)} pts `+
+           `según el área (rango de ${rangeAreas.toFixed(1)} pts).` +
+           (isFragmented
+             ? ` ${divergent.length===1?'El área con':'Las áreas con'} cultura dominante distinta: ${divergentNames}. Un promedio organizacional puede esconder realidades culturales muy distintas por función.`
+             : ` Esta homogeneidad sugiere que la cultura organizacional se vive de forma similar independientemente del área o función.`),
+      action: isFragmented
+        ? `Antes de estandarizar iniciativas culturales a nivel organizacional, validar con ${divergent.length===1?'el área divergente':'las áreas divergentes'} si su cultura responde a la naturaleza de su función (ej. Ventas suele inclinarse a Mercado) o refleja una desalineación real que amerite intervención.`
+        : `Las iniciativas de cultura organizacional pueden diseñarse de forma centralizada con razonable confianza de que aplicarán de manera similar en todas las áreas.`
+    });
+  } else {
+    findings.push({
+      tag:'Consistencia', color:'#8890A0',
+      title:`No hay suficientes áreas para evaluar consistencia`,
+      body:`El dataset cargado no tiene más de un área distinta (o el filtro activo limita la vista a una sola), por lo que `+
+           `no es posible comparar la cultura dominante entre distintas partes de la organización.`,
+      action:`Cargar un dataset con la columna Área poblada para múltiples equipos, o quitar el filtro de área activo, para habilitar este análisis.`
+    });
+  }
+
+  // ============ 5. CONGRUENCIA INTERNA del cuadrante dominante ============
+  const domDimVals = DIMS.map(d=>({d, val: primaryVals[s.dominant.letra][d]}));
+  const maxDim = domDimVals.reduce((a,b)=> b.val>a.val?b:a);
+  const minDim = domDimVals.reduce((a,b)=> b.val<a.val?b:a);
+  const rangeDim = maxDim.val - minDim.val;
+  const congruenceLevel = rangeDim >= 15 ? 'baja' : rangeDim >= 8 ? 'moderada' : 'alta';
+  findings.push({
+    tag:'Congruencia', color:'#2E7D52',
+    title:`Congruencia interna ${congruenceLevel} dentro de ${domName}`,
+    body:`Dentro del cuadrante dominante, <b>${DIM_NAMES_FULL[maxDim.d]}</b> puntúa ${maxDim.val.toFixed(0)} pts, mientras `+
+         `que <b>${DIM_NAMES_FULL[minDim.d]}</b> puntúa ${minDim.val.toFixed(0)} pts — un rango de ${rangeDim.toFixed(0)} `+
+         `pts entre las 6 dimensiones que componen esta cultura. `+
+         (rangeDim>=8
+           ? `Esto sugiere que ${domName} se vive de forma desigual según el aspecto organizacional que se observe: fuerte en unos procesos, débil en otros.`
+           : `Esto indica que ${domName} se sostiene de forma pareja en las distintas dimensiones que la componen (liderazgo, gestión de personas, criterios de éxito, etc.), reforzando su credibilidad como cultura dominante real y no solo como discurso.`),
+    action: rangeDim>=8
+      ? `Indagar por qué ${DIM_NAMES_FULL[minDim.d].toLowerCase()} percibe menos presencia de ${domName} que el resto — puede señalar una práctica o proceso específico desalineado del discurso cultural declarado.`
+      : `Ninguna acción correctiva urgente; esta congruencia es un activo — se puede usar como evidencia concreta al comunicar la cultura organizacional internamente.`
+  });
+
+  // ============ 6. A VALIDAR — cuadrante con menor presencia ============
+  findings.push({
+    tag:'A validar', color:'#8A6D00',
+    title:`${weakName} tiene la presencia más baja del perfil`,
+    body:`Con <b>${s.weakest.score.toFixed(1)} pts</b> (${s.weakest.pct.toFixed(0)}% del perfil), ${weakName} es el rasgo `+
+         `con menor presencia${s.weakest.score<=20 ? ', notablemente por debajo del reparto parejo de 25 pts' : ''}. Esto `+
+         `no es necesariamente una debilidad: puede ser coherente con la naturaleza del negocio (ej. baja Adhocracia es `+
+         `esperable en sectores muy regulados; baja Jerarquía es esperable en startups tempranas; baja Mercado es esperable `+
+         `en organizaciones sin fines de lucro).`,
+    action:`Contrastar este resultado con la estrategia actual del negocio. Si ${weakName.toLowerCase()} es relevante para `+
+           `los objetivos vigentes (ej. innovación, capacidad de respuesta al mercado, control de riesgo), vale la pena `+
+           `explorarlo con el equipo directivo; si no lo es, este puntaje bajo es probablemente reflejo de una cultura `+
+           `coherente con su contexto, no un punto ciego.`
+  });
+
+  return findings;
+}
+
+function renderFindings(s){
+  const findings = computeFindings(s);
+  const wrap = document.getElementById('findingsWrap');
+  const grid = document.getElementById('findingsGrid');
+  if(!findings.length){ wrap.style.display='none'; return; }
+  wrap.style.display = 'block';
+  grid.innerHTML = findings.map(f=>`
+    <div class="finding-card" style="border-left-color:${f.color}">
+      <div class="f-title"><span class="f-tag" style="background:${f.color}">${f.tag}</span>${f.title}</div>
+      <div class="f-body">${f.body}</div>
+      <div class="f-action">→ <b>Acción sugerida:</b> ${f.action}</div>
+    </div>
+  `).join('');
+}
+
+function computeAreaBreakdown(momento){
+  if(!RAW_ROWS) return [];
+  const areas = Array.from(new Set(RAW_ROWS.map(r=>r.Área))).sort();
+  return areas.map(area=>{
+    const areaRows = RAW_ROWS.filter(r=>r.Área===area);
+    const dimVals = computeQuadrantDimValues(areaRows, momento);
+    const sorted = getSortedQuadrants(dimVals);
+    return {area, n:areaRows.length, sorted, dominant:sorted[0]};
+  });
+}
+function renderLegend(sortedScores, dominant){
+  const list = document.getElementById('legendList');
+  list.innerHTML = '';
+  sortedScores.forEach((s, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'legend-item' + (idx===0 ? ' is-dominant' : '') + (ISOLATED_LETRA === s.letra ? ' is-isolated' : '');
+    div.style.cursor = 'pointer';
+    div.title = `Aislar ${s.label[0]+s.label.slice(1).toLowerCase()} en la rueda`;
+    div.innerHTML = `
+      <span class="swatch" style="background:${s.solid}"></span>
+      <span class="legend-txt">
+        <b>${s.label[0]+s.label.slice(1).toLowerCase()}${idx===0 ? '<span class="legend-crown">★ dominante</span>' : ''}${ISOLATED_LETRA===s.letra ? '<span class="legend-crown">◎ aislado</span>' : ''}</b>
+        <span>${s.pct.toFixed(0)}% del perfil</span>
+      </span>
+      <span class="legend-val" style="color:${s.solid}">${s.score.toFixed(1)}</span>
+    `;
+    div.addEventListener('click', ()=>{
+      ISOLATED_LETRA = ISOLATED_LETRA === s.letra ? null : s.letra;
+      SELECTED_DIM = null;
+      render();
+    });
+    list.appendChild(div);
+  });
+}
+
+/* ===================== Controls ===================== */
+document.getElementById('areaSelect').addEventListener('change', render);
+document.getElementById('compareAreaSelect').addEventListener('change', e=>{
+  COMPARE_AREA = e.target.value || null;
+  render();
+});
+document.getElementById('btnAhora').addEventListener('click', ()=>{
+  CURRENT_MOMENT = 'Ahora';
+  document.getElementById('btnAhora').classList.add('active');
+  document.getElementById('btnPref').classList.remove('active');
+  render();
+});
+document.getElementById('btnPref').addEventListener('click', ()=>{
+  CURRENT_MOMENT = 'Pref';
+  document.getElementById('btnPref').classList.add('active');
+  document.getElementById('btnAhora').classList.remove('active');
+  render();
+});
+document.getElementById('overlayChk').addEventListener('change', e=>{
+  OVERLAY = e.target.checked;
+  render();
+});
+
+/* ===================== Reset / copy / export ===================== */
+function resetAllFilters(){
+  document.getElementById('areaSelect').value = '__ALL__';
+  document.getElementById('compareAreaSelect').value = '';
+  COMPARE_AREA = null;
+  CURRENT_MOMENT = 'Ahora';
+  document.getElementById('btnAhora').classList.add('active');
+  document.getElementById('btnPref').classList.remove('active');
+  OVERLAY = false;
+  document.getElementById('overlayChk').checked = false;
+  SELECTED_DIM = null;
+  ISOLATED_LETRA = null;
+  PINNED_WEDGE = null;
+  wheelTooltipEl.classList.remove('show','pinned');
+  render();
+}
+
+document.getElementById('copySentenceBtn').addEventListener('click', (evt)=>{
+  evt.stopPropagation();
+  const el = document.getElementById('insightSentence');
+  const plain = el.textContent.trim();
+  if(!plain) return;
+  navigator.clipboard.writeText(plain).then(()=>{
+    const btn = document.getElementById('copySentenceBtn');
+    btn.classList.add('copied');
+    setTimeout(()=>btn.classList.remove('copied'), 1500);
+  });
+});
+
+function exportWheelPNG(){
+  const svgEl = document.getElementById('wheel');
+  if(!svgEl || svgEl.style.display === 'none') return;
+  const clone = svgEl.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+  // literal (non-var()) style rules so the standalone exported SVG renders
+  // identically outside the page's CSS context
+  const styleEl = document.createElementNS('http://www.w3.org/2000/svg','style');
+  styleEl.textContent = `
+    text{font-family:Arial,Helvetica,sans-serif;}
+    .grid-ring{fill:none;stroke:#E7E9F0;stroke-width:1;}
+    .ref-ring{fill:none;stroke:#CBD1DE;stroke-width:1;stroke-dasharray:2,4;}
+    .axis-label{font-size:11px;letter-spacing:.14em;fill:#8A93A6;text-anchor:middle;}
+    .dim-label{font-size:9.6px;fill:#6B7280;}
+    .dim-label-active{fill:#5B5EF0;font-weight:700;}
+    .quad-label{font-size:14px;font-weight:700;letter-spacing:.12em;}
+    .val-label{font-weight:700;}
+    .center-circle{fill:#fff;}
+    .center-txt{fill:#181B23;text-anchor:middle;font-weight:700;}
+    .center-sub{fill:#6B7280;text-anchor:middle;}
+  `;
+  const bg = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  bg.setAttribute('x','0'); bg.setAttribute('y','0');
+  bg.setAttribute('width','780'); bg.setAttribute('height','780');
+  bg.setAttribute('fill','#FFFFFF');
+  clone.insertBefore(bg, clone.firstChild);
+  clone.insertBefore(styleEl, clone.firstChild);
+
+  const svgStr = new XMLSerializer().serializeToString(clone);
+  const svgBlob = new Blob([svgStr], {type:'image/svg+xml;charset=utf-8'});
+  const url = URL.createObjectURL(svgBlob);
+  const img = new Image();
+  img.onload = function(){
+    const scale = 2.5;
+    const canvas = document.createElement('canvas');
+    canvas.width = 780*scale; canvas.height = 780*scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0, 780, 780);
+    URL.revokeObjectURL(url);
+    canvas.toBlob(function(blob){
+      const link = document.createElement('a');
+      const areaSel = document.getElementById('areaSelect').value;
+      const areaSlug = (areaSel === '__ALL__' ? 'todas-las-areas' : areaSel)
+        .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-');
+      link.download = `radar-perfil-cultural-${areaSlug}.png`;
+      link.href = URL.createObjectURL(blob);
+      link.click();
+    });
+  };
+  img.src = url;
+}
+document.getElementById('downloadImgBtn').addEventListener('click', exportWheelPNG);
+
+
+/* ===================== Print / PDF report ===================== */
+// Built from scratch (not cloned from the live SVG) and WITHOUT <textPath>,
+// since curved-text-on-path renders inconsistently across browsers' print/PDF
+// engines (observed as duplicated/overlapping labels). Straight, rotated
+// <text> elements are fully print-safe everywhere.
+function tangentialText(el, x, y, angleDeg, str, attrs){
+  const flip = angleDeg > 90 && angleDeg < 270;
+  const rot = flip ? angleDeg + 180 : angleDeg;
+  const t = el('text', Object.assign({
+    x, y,
+    'text-anchor':'middle',
+    transform:`rotate(${rot} ${x} ${y})`
+  }, attrs));
+  t.textContent = str;
+  return t;
+}
+
+function buildPrintWheel(state){
+  const ns = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs){
+    const e = document.createElementNS(ns, tag);
+    for(const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  const svg = el('svg', {viewBox:'0 0 780 780', width:'430', height:'430', xmlns:ns});
+
+  const primary = state.momentLabel === 'Cultura actual' ? state.dimValsAhora : state.dimValsPref;
+  const dominantLetra = state.dominant.letra;
+
+  // grid rings
+  RINGS.forEach(v=>{
+    const r = R_INNER + (v/100)*(R_OUTER-R_INNER);
+    svg.appendChild(el('circle', {cx:CX, cy:CY, r:r, fill:'none', stroke:'#DDDDDD', 'stroke-width':1}));
+  });
+  svg.appendChild(el('circle', {cx:CX, cy:CY, r:R_OUTER, fill:'none', stroke:'#DDDDDD', 'stroke-width':1}));
+  const rRef = R_INNER + (25/100)*(R_OUTER-R_INNER);
+  svg.appendChild(el('circle', {cx:CX, cy:CY, r:rRef, fill:'none', stroke:'#CCCCCC', 'stroke-width':1, 'stroke-dasharray':'2,4'}));
+  svg.appendChild(el('circle', {cx:CX, cy:CY, r:R_OUTER, fill:'none', stroke:'#181B23', 'stroke-width':1.4, 'stroke-opacity':0.3}));
+
+  // axis labels
+  [['FOCO EXTERNO',CX,CY-R_AXIS+2,0],['FOCO INTERNO',CX,CY+R_AXIS+6,0]].forEach(([t,x,y])=>{
+    const txt = el('text', {x, y, 'text-anchor':'middle', 'font-size':10, fill:'#888', 'letter-spacing':'1px'});
+    txt.textContent = t; svg.appendChild(txt);
+  });
+  const flexT = el('text', {x:CX-R_AXIS, y:CY, 'text-anchor':'middle', 'font-size':10, fill:'#888', transform:`rotate(-90 ${CX-R_AXIS} ${CY})`});
+  flexT.textContent = 'FLEXIBLE'; svg.appendChild(flexT);
+  const stabT = el('text', {x:CX+R_AXIS, y:CY, 'text-anchor':'middle', 'font-size':10, fill:'#888', transform:`rotate(90 ${CX+R_AXIS} ${CY})`});
+  stabT.textContent = 'ESTABLE'; svg.appendChild(stabT);
+
+  const wedgeGroup = el('g', {});
+  const labelGroup = el('g', {});
+  const outsideLabelGroup = el('g', {});
+  const tickGroup = el('g', {});
+  const quadGroup = el('g', {});
+
+  QUADRANTS.forEach(q=>{
+    const isDominant = q.letra === dominantLetra;
+    const step = 90/DIMS.length;
+    DIMS.forEach((d,i)=>{
+      const a0 = q.start + i*step;
+      const a1 = a0 + step;
+      const val = primary[q.letra][d];
+      const r = valueToR(val, 100);
+      const path = arcPath(CX, CY, R_INNER, r, a0+0.6, a1-0.6);
+      wedgeGroup.appendChild(el('path', {
+        d:path, fill:q.solid,
+        'fill-opacity': isDominant ? 1 : 0.5,
+        stroke: '#FFFFFF',
+        'stroke-width': isDominant ? 2 : 1.3
+      }));
+      const midA = (a0+a1)/2;
+      const valText = String(Math.round(val));
+      // Always outside, fixed size — same rationale as the live wheel: a
+      // fixed ring removes any dependency on font metrics or wedge size.
+      const [tipX, tipY] = polar(CX, CY, Math.max(r, R_INNER+6), midA);
+      const [ox, oy] = polar(CX, CY, R_VALUE, midA);
+      outsideLabelGroup.appendChild(el('line', {
+        x1:tipX, y1:tipY, x2:ox, y2:oy,
+        stroke:q.solid, 'stroke-width':1, 'stroke-opacity': isDominant?0.7:0.35,
+        'stroke-dasharray':'1.5,2'
+      }));
+      const ot = el('text', {x:ox, y:oy, 'text-anchor':'middle', 'dominant-baseline':'middle', 'font-size':13, 'font-weight':700, fill:q.solid, opacity: isDominant?1:0.75});
+      ot.textContent = valText;
+      outsideLabelGroup.appendChild(ot);
+
+      const [tx,ty] = polar(CX,CY,R_TICK,midA);
+      tickGroup.appendChild(tangentialText(el, tx, ty, midA, DIM_NAMES_SHORT[d], {
+        'font-size':10.5, fill: isDominant ? '#555' : '#999'
+      }));
+    });
+    const [qx,qy] = polar(CX,CY,R_QUAD,q.start+45);
+    quadGroup.appendChild(tangentialText(el, qx, qy, q.start+45, q.label, {
+      'font-size':14.5, 'font-weight':700, fill:q.solid, opacity: isDominant?1:0.6, 'letter-spacing':'1px'
+    }));
+  });
+
+  svg.appendChild(wedgeGroup);
+  svg.appendChild(tickGroup);
+  svg.appendChild(quadGroup);
+  svg.appendChild(outsideLabelGroup);
+  svg.appendChild(labelGroup);
+
+  // hub + needle
+  svg.appendChild(el('circle', {cx:CX, cy:CY, r:R_INNER, fill:'#FAFAFA', stroke:state.dominant.solid, 'stroke-width':1.6}));
+  const needleAngle = QUADRANTS.find(qq=>qq.letra===dominantLetra).start + 45;
+  const [nx,ny] = polar(CX,CY,R_INNER-14,needleAngle);
+  svg.appendChild(el('line', {x1:CX, y1:CY, x2:nx, y2:ny, stroke:state.dominant.solid, 'stroke-width':2.5, 'stroke-linecap':'round'}));
+  svg.appendChild(el('circle', {cx:nx, cy:ny, r:4.5, fill:state.dominant.solid}));
+  svg.appendChild(el('circle', {cx:CX, cy:CY, r:4, fill:state.dominant.solid}));
+  const ct3 = el('text', {x:CX, y:CY, 'text-anchor':'middle', 'font-size':12, fill:'#333'});
+  ct3.textContent = state.areaSel === '__ALL__' ? 'Todas las áreas' : state.areaSel; svg.appendChild(ct3);
+
+  return svg;
+}
+
+function generatePrintReport(){
+  if(!LAST_STATE) return;
+  const s = LAST_STATE;
+
+  document.getElementById('pMeta').innerHTML =
+    `<b>${s.areaSel === '__ALL__' ? 'Todas las áreas' : s.areaSel}</b>`+
+    `${s.momentLabel} · n=${s.rows.length}`;
+
+  document.getElementById('pSummary').innerHTML = `
+    <span class="dom-name" style="color:${s.dominant.solid}">${s.dominant.label[0]+s.dominant.label.slice(1).toLowerCase()}</span>
+    <span class="dom-score">${s.dominant.score.toFixed(1)} pts</span>
+    <span class="dom-pct">${s.dominant.pct.toFixed(0)}% del perfil</span>
+    <span class="p-badge" style="color:${s.strength.color}; border-color:${s.strength.color}">${s.strength.text}</span>
+  `;
+  document.getElementById('pSentence').innerHTML = document.getElementById('insightSentence').innerHTML;
+
+  const wheelWrap = document.getElementById('pWheelWrap');
+  wheelWrap.innerHTML = '';
+  wheelWrap.appendChild(buildPrintWheel(s));
+
+  const tbl = document.getElementById('pTable');
+  tbl.innerHTML = `
+    <thead><tr><th>Cuadrante</th><th>Puntaje</th><th>%</th><th>Brecha</th></tr></thead>
+    <tbody>
+      ${s.sortedPrimary.map((q,i)=>{
+        const now = quadrantTotal(s.dimValsAhora, q.letra);
+        const pref = quadrantTotal(s.dimValsPref, q.letra);
+        const gap = pref - now;
+        return `<tr class="${i===0?'dom-row':''}">
+          <td><span class="p-swatch" style="background:${q.solid}"></span>${q.label[0]+q.label.slice(1).toLowerCase()}${i===0?' ★':''}</td>
+          <td>${q.score.toFixed(1)}</td>
+          <td>${q.pct.toFixed(0)}%</td>
+          <td>${gap>=0?'+':''}${gap.toFixed(1)}</td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  `;
+
+  const compBar = document.getElementById('pCompBar');
+  compBar.innerHTML = '';
+  s.sortedPrimary.forEach(q=>{
+    const seg = document.createElement('div');
+    seg.className = 'p-comp-seg';
+    seg.style.width = q.pct.toFixed(1) + '%';
+    seg.style.background = q.solid;
+    seg.textContent = q.pct >= 10 ? q.pct.toFixed(0)+'%' : '';
+    compBar.appendChild(seg);
+  });
+  document.getElementById('pCompLegend').innerHTML = s.sortedPrimary.map(q=>
+    `<span class="p-comp-legend-chip" style="background:${q.solid}">${q.label[0]+q.label.slice(1).toLowerCase()}</span>`
+  ).join('');
+
+  const dimTbl = document.getElementById('pDimTable');
+  const primary = s.momentLabel === 'Cultura actual' ? s.dimValsAhora : s.dimValsPref;
+  dimTbl.innerHTML = `
+    <thead><tr><th>Dimensión</th>${QUADRANTS.map(q=>`<th style="color:${q.solid}">${q.label[0]+q.label.slice(1).toLowerCase()}</th>`).join('')}</tr></thead>
+    <tbody>
+      ${DIMS.map(d=>`<tr><td>${DIM_NAMES_FULL[d]}</td>${QUADRANTS.map(q=>`<td>${Math.round(primary[q.letra][d])}</td>`).join('')}</tr>`).join('')}
+    </tbody>
+  `;
+
+  // ===== Page 2: breakdown by área =====
+  document.getElementById('pMeta2').textContent = `${s.momentLabel} · ${s.areaBreakdown.length} áreas · n=${RAW_ROWS.length} colaboradores en total`;
+  const orderAlpha = ['A','B','C','D'].map(l=>QUADRANTS.find(q=>q.letra===l));
+  const areaTbl = document.getElementById('pAreaTable');
+  areaTbl.innerHTML = `
+    <thead><tr>
+      <th>Área</th><th>n</th><th>Cultura dominante</th>
+      ${orderAlpha.map(q=>`<th style="color:${q.solid}">${q.label[0]+q.label.slice(1).toLowerCase()}</th>`).join('')}
+    </tr></thead>
+    <tbody>
+      ${s.areaBreakdown.map(a=>`
+        <tr>
+          <td><b>${a.area}</b></td>
+          <td>${a.n}</td>
+          <td><span class="p-area-dom" style="color:${a.dominant.solid}"><span class="p-swatch" style="background:${a.dominant.solid}"></span>${a.dominant.label[0]+a.dominant.label.slice(1).toLowerCase()} (${a.dominant.score.toFixed(1)})</span></td>
+          ${orderAlpha.map(q=>{
+            const found = a.sorted.find(x=>x.letra===q.letra);
+            const isDom = found.letra === a.dominant.letra;
+            return `<td style="${isDom?'font-weight:700; background:#fafafa;':''}">${found.score.toFixed(1)}</td>`;
+          }).join('')}
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+
+  // ===== Page 3: key findings (reuses the same computeFindings() as the web view) =====
+  document.getElementById('pMeta3').textContent = `${s.momentLabel} · Generado el ${new Date().toLocaleDateString('es-PE')}`;
+  const pFindings = computeFindings(s);
+  document.getElementById('pFindings').innerHTML = pFindings.map(f=>`
+    <div class="p-finding" style="border-left-color:${f.color}">
+      <div class="pf-title"><span class="pf-tag" style="background:${f.color}">${f.tag}</span>${f.title}</div>
+      <div class="pf-body">${f.body}</div>
+      <div class="pf-action">→ Acción sugerida: ${f.action}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('pDate').textContent = new Date().toLocaleDateString('es-PE', {year:'numeric', month:'long', day:'numeric'});
+
+  window.print();
+}
+
+document.getElementById('pdfBtn').addEventListener('click', generatePrintReport);
+</script>
+</body>
+</html>
